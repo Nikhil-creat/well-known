@@ -1,0 +1,3 @@
+# Optional: real pretrained CNN (MobileNetV3). Without it the API uses a NumPy conv fallback.
+torch
+torchvision

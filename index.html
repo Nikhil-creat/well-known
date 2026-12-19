@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FreeLLMAPI — One free API for Groq, Gemini &amp; Claude</title>
+  <meta name="description" content="A futuristic 3D AI platform: unified free LLM API, agent, RAG and CNN vision." />
+  <link rel="icon" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="#top"><span class="logo"></span>FreeLLM<b>API</b></a>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+    <nav id="menu">
+      <a href="#features">Features</a>
+      <a href="#lab">Live Lab</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#start">Quick start</a>
+      <span class="status" id="status" title="Backend status"><i></i><em>checking…</em></span>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">AGENTIC · RAG · CNN · DOCKER</p>
+      <h1>One free API.<br /><span class="grad">Three frontier model families.</span></h1>
+      <p class="lead">FreeLLMAPI unifies Groq, Google Gemini and Anthropic Claude behind a single endpoint, with a tool-using agent, a retrieval pipeline and CNN vision — all in one container stack.</p>
+      <div class="cta">
+        <a class="btn primary" href="#lab">Open the Live Lab</a>
+        <a class="btn ghost" href="#start">Deploy in 2 minutes</a>
+      </div>
+      <ul class="chips"><li>Auto-fallback</li><li>ReAct agent</li><li>TF-IDF RAG</li><li>MobileNetV3</li><li>FastAPI</li><li>Three.js</li></ul>
+    </section>
+
+    <section id="features" class="wrap">
+      <h2>Built like infrastructure</h2>
+      <div class="grid">
+        <article class="card"><h3>Unified LLM gateway</h3><p>One <code>/api/chat</code> call. Pick <code>groq</code>, <code>gemini</code>, <code>anthropic</code> or <code>auto</code> to fail over across whichever keys you have.</p></article>
+        <article class="card"><h3>Agentic reasoning</h3><p>A ReAct loop chooses between RAG search, a sandboxed calculator and a clock, and returns the full thought trace.</p></article>
+        <article class="card"><h3>RAG knowledge base</h3><p>Chunking, TF-IDF vectors and cosine ranking with zero external services. Paste any text and ask questions against it.</p></article>
+        <article class="card"><h3>CNN vision</h3><p>Upload an image. PyTorch MobileNetV3 returns top-5 labels; without PyTorch a NumPy convolution fallback still works.</p></article>
+        <article class="card"><h3>Dockerized</h3><p>Nginx + FastAPI via Compose, healthchecks, persistent RAG volume and an optional CPU-only torch build.</p></article>
+        <article class="card"><h3>Keys stay server-side</h3><p>Browser never sees a key. Inputs are size-limited and the calculator uses a safe AST evaluator, not eval().</p></article>
+      </div>
+    </section>
+
+    <section id="lab" class="wrap">
+      <h2>Live Lab</h2>
+      <div class="lab">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="chat">Chat</button>
+          <button class="tab" data-tab="agent">Agent</button>
+          <button class="tab" data-tab="rag">RAG</button>
+          <button class="tab" data-tab="vision">Vision</button>
+        </div>
+
+        <div class="panel active" id="p-chat">
+          <div class="row">
+            <label>Provider
+              <select id="chat-provider"><option>auto</option><option>groq</option><option>gemini</option><option>anthropic</option></select>
+            </label>
+            <label class="check"><input type="checkbox" id="chat-rag" checked /> Use RAG context</label>
+          </div>
+          <div class="log" id="chat-log"></div>
+          <form class="send" id="chat-form"><input id="chat-input" placeholder="Ask anything, e.g. How does the RAG pipeline work?" autocomplete="off" required maxlength="8000" /><button class="btn primary">Send</button></form>
+        </div>
+
+        <div class="panel" id="p-agent">
+          <div class="row"><label>Provider
+            <select id="agent-provider"><option>auto</option><option>groq</option><option>gemini</option><option>anthropic</option></select></label></div>
+          <form class="send" id="agent-form"><input id="agent-input" placeholder="Goal, e.g. What is 18% of 2450, and how does the agent loop work?" required maxlength="2000" /><button class="btn primary">Run agent</button></form>
+          <div class="log" id="agent-log"></div>
+        </div>
+
+        <div class="panel" id="p-rag">
+          <form id="rag-form">
+            <input id="rag-title" placeholder="Document title" required maxlength="120" />
+            <textarea id="rag-text" rows="5" placeholder="Paste text to add to the knowledge base…" required></textarea>
+            <button class="btn primary">Ingest</button>
+          </form>
+          <form class="send" id="rag-search-form"><input id="rag-q" placeholder="Semantic search the knowledge base…" required /><button class="btn ghost">Search</button></form>
+          <div class="log" id="rag-log"></div>
+          <p class="muted" id="rag-docs"></p>
+        </div>
+
+        <div class="panel" id="p-vision">
+          <label class="drop" id="drop">
+            <input type="file" id="vision-file" accept="image/*" hidden />
+            <span>Drop an image or tap to choose</span>
+            <img id="preview" alt="" hidden />
+          </label>
+          <div class="log" id="vision-log"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="wrap">
+      <h2>Architecture</h2>
+      <pre class="arch">Browser (Three.js UI)
+   │  /api/*
+   ▼
+Nginx :8080 ──► FastAPI :8000
+                 ├─ providers.py  → Groq │ Gemini │ Anthropic  (auto-fallback)
+                 ├─ rag.py        → chunk → TF-IDF → cosine top-k
+                 ├─ agent.py      → ReAct loop → rag_search │ calculator │ clock
+                 └─ cnn.py        → MobileNetV3 (torch) │ NumPy conv fallback</pre>
+    </section>
+
+    <section id="start" class="wrap">
+      <h2>Quick start</h2>
+      <pre class="arch">cp .env.example .env      # add any free key(s)
+docker compose up --build
+# open http://localhost:8080</pre>
+      <p class="muted">No Docker? Run <code>uvicorn app.main:app --reload</code> in <code>backend/</code> and <code>npm run dev</code> in the root.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div><span class="brand"><span class="logo"></span>FreeLLM<b>API</b></span><p class="muted">Open-source gateway for free-tier LLMs.</p></div>
+    <div class="links"><a href="#features">Features</a><a href="#lab">Live Lab</a><a href="https://github.com/Nikhil-creat" target="_blank" rel="noopener">GitHub</a></div>
+    <p class="muted">© <span id="year"></span> FreeLLMAPI · MIT License</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
